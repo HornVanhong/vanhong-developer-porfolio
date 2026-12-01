@@ -128,6 +128,12 @@
   html.dark {
     color-scheme: dark;
   }
+  /* Slightly smaller type scale on phones (everything in rem follows). */
+  @media (max-width: 639px) {
+    html {
+      font-size: 15px;
+    }
+  }
   body {
     @apply bg-background text-foreground;
     overflow-x: clip;

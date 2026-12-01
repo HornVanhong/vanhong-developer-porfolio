@@ -41,7 +41,7 @@ function Logo({ edu, size }: { edu: EducationItem; size: number }) {
 function Slide({ edu, index, total }: { edu: EducationItem; index: number; total: number }) {
   const KindIcon = KIND_ICON[edu.kind];
   return (
-    <div className="grid h-full gap-6 p-6 sm:p-8 lg:grid-cols-[1.45fr_1fr] lg:gap-10 lg:p-10">
+    <div className="grid h-full grid-cols-1 gap-6 p-6 sm:p-8 lg:grid-cols-[1.45fr_1fr] lg:gap-10 lg:p-10">
       {/* Details */}
       <div className="flex min-w-0 flex-col">
         <div className="mb-6 flex items-center gap-4">
@@ -61,7 +61,7 @@ function Slide({ edu, index, total }: { edu: EducationItem; index: number; total
           </div>
         </div>
 
-        <h3 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{edu.degree}</h3>
+        <h3 className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{edu.degree}</h3>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {edu.status && (
@@ -78,7 +78,7 @@ function Slide({ edu, index, total }: { edu: EducationItem; index: number; total
           )}
         </div>
 
-        <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{edu.description}</p>
+        <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">{edu.description}</p>
 
         {edu.highlights.length > 0 && (
           <ul className="mt-5 flex flex-wrap gap-2">

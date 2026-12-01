@@ -33,7 +33,7 @@ export function SectionHeading({
   align = "left",
 }: SectionHeadingProps) {
   return (
-    <Reveal className={cn("mb-14 max-w-2xl md:mb-20", align === "center" && "mx-auto text-center")}>
+    <Reveal className={cn("mb-10 max-w-2xl sm:mb-14 md:mb-20", align === "center" && "mx-auto text-center")}>
       <p
         className={cn(
           "mb-4 flex items-center gap-3 font-mono text-xs tracking-wider text-neon",
@@ -44,11 +44,11 @@ export function SectionHeading({
         <span className="text-muted-foreground">{"//"}</span>
         <span>{eyebrow}</span>
       </p>
-      <h2 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+      <h2 className="text-[1.85rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
         {title} {highlight && <span className="text-gradient">{highlight}</span>}
       </h2>
       {description && (
-        <p className="mt-5 text-base leading-relaxed text-pretty text-muted-foreground md:text-lg">{description}</p>
+        <p className="mt-4 text-[0.95rem] leading-relaxed text-pretty text-muted-foreground sm:mt-5 md:text-lg">{description}</p>
       )}
     </Reveal>
   );

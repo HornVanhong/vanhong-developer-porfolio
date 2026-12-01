@@ -112,7 +112,7 @@ function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }
   return (
     <Reveal className="mb-14">
       <CyberFrame>
-        <article className="group relative grid overflow-hidden rounded-[calc(var(--radius)*1.6-1px)] bg-background/95 backdrop-blur-xl lg:grid-cols-[1.15fr_1fr]">
+        <article className="group relative grid grid-cols-1 overflow-hidden rounded-[calc(var(--radius)*1.6-1px)] bg-background/95 backdrop-blur-xl lg:grid-cols-[1.15fr_1fr]">
           <span
             aria-hidden
             className="pointer-events-none absolute -top-32 left-1/3 h-64 w-[36rem] rounded-full bg-gradient-to-r from-amber-400/20 via-neon/20 to-neon-2/15 blur-3xl"
@@ -121,7 +121,7 @@ function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }
             type="button"
             onClick={onOpen}
             aria-label={`View certificate: ${cert.title}`}
-            className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[360px]"
+            className="relative block aspect-[4/3] w-full lg:aspect-auto lg:min-h-[360px]"
           >
             <Paper cert={cert} sizes="(min-width: 1024px) 600px, 100vw" tilt={-3} />
           </button>
@@ -129,7 +129,7 @@ function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }
             <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-amber-500/30">
               <Trophy className="size-4" /> Top 1 Award
             </span>
-            <h3 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{cert.title}</h3>
+            <h3 className="text-xl leading-tight font-semibold tracking-tight sm:text-3xl">{cert.title}</h3>
             <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
               <IssuerMark group={cert.group} size={26} />
               <span>{cert.issuer}</span>
@@ -163,7 +163,7 @@ function CertCard({ cert, index, onOpen }: { cert: Certification; index: number;
           type="button"
           onClick={onOpen}
           aria-label={`View certificate: ${cert.title}`}
-          className="relative aspect-[4/3] border-b border-border after:absolute after:inset-0"
+          className="relative block aspect-[4/3] w-full border-b border-border after:absolute after:inset-0"
         >
           <Paper cert={cert} sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw" tilt={index % 2 ? 1.5 : -1.5} />
           {cert.date && (
@@ -371,7 +371,7 @@ export function Certifications() {
                   setExpanded(false);
                 }}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition",
+                  "flex min-w-0 items-center gap-2 rounded-xl border p-2 text-left transition sm:gap-2.5 sm:p-2.5",
                   active
                     ? "border-neon/50 bg-neon/10 shadow-md shadow-neon/10"
                     : "border-border bg-background/50 hover:border-neon/30",
@@ -385,7 +385,7 @@ export function Certifications() {
                   <IssuerMark group={f} />
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{f === "All" ? "All" : ISSUER[f].label}</span>
+                  <span className="block truncate text-xs font-medium sm:text-sm">{f === "All" ? "All" : ISSUER[f].label}</span>
                   <span className="block text-[11px] text-muted-foreground">{countFor(f)} certs</span>
                 </span>
               </button>
@@ -394,7 +394,7 @@ export function Certifications() {
         </div>
       </Reveal>
 
-      <motion.ul layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.ul layout className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {visible.map((cert, i) => (
             <motion.li

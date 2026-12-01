@@ -20,7 +20,7 @@ export function ThemeToggle() {
             size="icon-lg"
             onClick={toggleTheme}
             aria-label={label}
-            className="relative overflow-hidden rounded-full"
+            className="relative size-8 overflow-hidden rounded-full sm:size-9"
           />
         }
       >
@@ -33,7 +33,7 @@ export function ThemeToggle() {
             transition={{ duration: 0.25 }}
             className="flex"
           >
-            {theme === "dark" ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+            {theme === "dark" ? <Moon className="size-4 sm:size-[18px]" /> : <Sun className="size-4 sm:size-[18px]" />}
           </motion.span>
         </AnimatePresence>
       </TooltipTrigger>

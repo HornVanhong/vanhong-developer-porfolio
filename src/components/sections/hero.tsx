@@ -146,7 +146,7 @@ export function Hero() {
             <p data-hero-fade className="mb-2 font-mono text-sm text-muted-foreground">
               Hi there 👋, I&apos;m
             </p>
-            <h1 className="text-[clamp(3rem,8.5vw,6.25rem)] leading-[0.95] font-bold tracking-tight">
+            <h1 className="text-[clamp(2.6rem,8.5vw,6.25rem)] leading-[0.95] font-bold tracking-tight">
               <span className="block overflow-hidden pb-1">
                 <span data-hero-word className="inline-block">
                   {first}
@@ -159,12 +159,12 @@ export function Hero() {
               </span>
             </h1>
 
-            <p data-hero-fade className="mt-4 font-mono text-lg sm:text-2xl">
+            <p data-hero-fade className="mt-4 font-mono text-base sm:text-2xl">
               <span className="text-muted-foreground">&gt; </span>
               <RotatingRole />
             </p>
 
-            <p data-hero-fade className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
+            <p data-hero-fade className="mt-5 max-w-xl text-[0.95rem] leading-relaxed text-pretty text-muted-foreground sm:mt-6 sm:text-lg">
               <span className="font-medium text-foreground">{profile.headline}</span> {profile.tagline}
             </p>
 
@@ -218,7 +218,7 @@ export function Hero() {
         </div>
 
         {/* Focus tiles + badges */}
-        <div className="mt-16 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {heroFocus.map(({ icon: Icon, label }) => (
               <li

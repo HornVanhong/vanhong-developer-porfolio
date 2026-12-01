@@ -148,7 +148,7 @@ export function Contact() {
             className="relative space-y-5 rounded-2xl glass p-6 sm:p-8"
             aria-label="Contact form"
           >
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name" className="font-mono text-xs tracking-wider uppercase">
                   Name

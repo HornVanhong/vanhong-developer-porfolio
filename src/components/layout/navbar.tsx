@@ -2,7 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Download, Menu, X } from "lucide-react";
+import {
+  Award,
+  Box,
+  Briefcase,
+  Download,
+  FolderGit2,
+  GraduationCap,
+  Layers,
+  Mail,
+  Menu,
+  Sparkles,
+  User,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 
 import { navItems, profile } from "@/data/portfolio";
 import { isExternal, SocialIcon } from "@/components/icons/social-icon";
@@ -13,6 +27,18 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 const sectionIds = navItems.map((n) => n.id);
+
+const NAV_ICONS: Record<string, LucideIcon> = {
+  about: User,
+  skills: Sparkles,
+  showcase: Box,
+  stack: Layers,
+  projects: FolderGit2,
+  experience: Briefcase,
+  education: GraduationCap,
+  certifications: Award,
+  contact: Mail,
+};
 
 export function Navbar() {
   const active = useActiveSection(sectionIds);
@@ -52,17 +78,17 @@ export function Navbar() {
         initial={{ y: -100 }}
         animate={{ y: hidden ? -100 : 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6"
+        className="fixed inset-x-0 top-0 z-50 px-2.5 pt-2 sm:px-6 sm:pt-3"
       >
         <nav
           aria-label="Primary"
           className={cn(
-            "mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl border px-3 transition-all duration-300 sm:px-4",
+            "mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 rounded-xl border px-2 transition-all duration-300 sm:h-14 sm:rounded-2xl sm:px-4",
             scrolled ? "glass shadow-lg shadow-black/5" : "border-transparent bg-transparent",
           )}
         >
           <a href="#top" onClick={go("top")} className="group flex items-center gap-2.5" aria-label="Back to top">
-            <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-neon to-neon-2 font-mono text-sm font-bold text-white shadow-md shadow-neon/30 transition group-hover:scale-105">
+            <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-neon to-neon-2 font-mono text-xs font-bold text-white shadow-md shadow-neon/30 transition group-hover:scale-105 sm:size-9 sm:text-sm">
               {profile.shortName}
             </span>
             <span className="hidden font-mono text-sm whitespace-nowrap sm:inline lg:hidden xl:inline">
@@ -109,13 +135,13 @@ export function Navbar() {
             <Button
               variant="ghost"
               size="icon-lg"
-              className="rounded-full lg:hidden"
+              className="size-8 rounded-full sm:size-9 lg:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
             >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+              {open ? <X className="size-[18px] sm:size-5" /> : <Menu className="size-[18px] sm:size-5" />}
             </Button>
           </div>
         </nav>
@@ -129,36 +155,57 @@ export function Navbar() {
             animate={{ clipPath: "circle(150% at calc(100% - 40px) 40px)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background/95 bg-grid px-6 pt-24 pb-8 backdrop-blur-xl sm:px-10 lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background/95 bg-grid px-5 pt-20 pb-8 backdrop-blur-xl sm:pt-24 sm:px-10 lg:hidden"
             data-lenis-prevent
           >
-            <ul className="my-auto space-y-1">
-              {navItems.map((item, i) => (
-                <motion.li
-                  key={item.id}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.15 + i * 0.05 }}
-                >
-                  <a
-                    href={`#${item.id}`}
-                    onClick={go(item.id)}
-                    className={cn(
-                      "flex items-baseline gap-4 py-1.5 text-[2rem] leading-tight font-bold tracking-tight transition-colors sm:text-5xl",
-                      active === item.id ? "text-gradient" : "hover:text-neon",
-                    )}
+            <p className="mb-3 font-mono text-[11px] tracking-wider text-muted-foreground">{"// navigate"}</p>
+            <ul className="grid grid-cols-2 gap-2.5">
+              {navItems.map((item, i) => {
+                const Icon = NAV_ICONS[item.id] ?? Sparkles;
+                const isActive = active === item.id;
+                return (
+                  <motion.li
+                    key={item.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.12 + i * 0.035 }}
+                    className={cn(i === navItems.length - 1 && navItems.length % 2 === 1 && "col-span-2")}
                   >
-                    <span className="font-mono text-xs text-neon-2">{String(i + 1).padStart(2, "0")}</span>
-                    {item.label}
-                  </a>
-                </motion.li>
-              ))}
+                    <a
+                      href={`#${item.id}`}
+                      onClick={go(item.id)}
+                      aria-current={isActive ? "true" : undefined}
+                      className={cn(
+                        "relative flex items-center gap-2.5 rounded-xl border p-2.5 transition-colors",
+                        isActive
+                          ? "border-neon/50 bg-neon/10"
+                          : "border-border bg-background/60 hover:border-neon/30 active:bg-muted",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "grid size-8 shrink-0 place-items-center rounded-lg",
+                          isActive ? "bg-gradient-to-br from-neon to-neon-2 text-white" : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      <span className={cn("truncate text-sm font-medium", isActive && "text-neon")}>
+                        {item.label}
+                      </span>
+                      <span className="absolute top-2 right-2.5 font-mono text-[9px] text-muted-foreground/70">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </a>
+                  </motion.li>
+                );
+              })}
             </ul>
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 + navItems.length * 0.05 }}
-              className="mt-8 space-y-5 border-t border-border pt-6"
+              transition={{ delay: 0.15 + navItems.length * 0.035 }}
+              className="mt-6 space-y-4 border-t border-border pt-5"
             >
               <Button
                 nativeButton={false}

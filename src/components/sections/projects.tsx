@@ -221,7 +221,7 @@ function FeaturedRow({ project, index, onOpen }: { project: Project; index: numb
 
       <div className={cn("lg:col-span-5", flip && "lg:order-1")}>
         <div className="mb-4 flex items-center gap-4">
-          <span className="text-6xl leading-none font-bold tracking-tighter text-foreground/10">
+          <span className="text-5xl leading-none font-bold tracking-tighter text-foreground/10 sm:text-6xl">
             {String(index + 1).padStart(2, "0")}
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -233,7 +233,7 @@ function FeaturedRow({ project, index, onOpen }: { project: Project; index: numb
             ))}
           </div>
         </div>
-        <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">{project.title}</h3>
+        <h3 className="text-2xl font-semibold tracking-tight sm:text-4xl">{project.title}</h3>
         <p className="mt-4 leading-relaxed text-muted-foreground">{project.description}</p>
         <p className="mt-6 mb-3 font-mono text-xs text-muted-foreground">{"// built with"}</p>
         <TechIcons tags={project.tags} />
@@ -449,7 +449,7 @@ export function Projects() {
               </a>
             </div>
           </Reveal>
-          <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div layout className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {others.map((p, i) => (
                 <motion.div

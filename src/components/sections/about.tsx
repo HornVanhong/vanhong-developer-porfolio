@@ -108,7 +108,7 @@ export function About() {
 
       <p
         ref={quoteRef}
-        className="mb-14 max-w-4xl text-2xl leading-snug font-medium tracking-tight text-balance sm:text-3xl md:text-4xl"
+        className="mb-10 max-w-4xl text-xl leading-snug font-medium tracking-tight text-balance sm:mb-14 sm:text-3xl md:text-4xl"
       >
         {profile.statement.split(" ").map((w, i) => (
           <span key={i} data-word className="inline-block pr-[0.25em]">
@@ -142,7 +142,7 @@ export function About() {
                 </span>
                 <div className="min-w-0">
                   <h3 className="text-lg font-semibold">{b.title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-muted-foreground">{b.text}</p>
+                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">{b.text}</p>
                 </div>
                 <span
                   aria-hidden
