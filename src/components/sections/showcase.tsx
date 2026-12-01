@@ -144,7 +144,7 @@ export function Showcase() {
           <CyberFrame>
             <div
               ref={stage}
-              className="relative aspect-[4/3.4] min-h-[340px] overflow-hidden rounded-[calc(var(--radius)*1.6-1px)] bg-[radial-gradient(ellipse_at_50%_35%,color-mix(in_oklch,var(--neon)_22%,transparent),transparent_65%),linear-gradient(to_bottom,var(--background),color-mix(in_oklch,var(--background)_85%,black))] sm:aspect-[4/3]"
+              className="relative h-[380px] overflow-hidden rounded-[calc(var(--radius)*1.6-1px)] bg-[radial-gradient(ellipse_at_50%_35%,color-mix(in_oklch,var(--neon)_22%,transparent),transparent_65%),linear-gradient(to_bottom,var(--background),color-mix(in_oklch,var(--background)_85%,black))] sm:h-auto sm:aspect-[4/3]"
             >
               <div aria-hidden className="absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
               {mounted && (
@@ -160,7 +160,7 @@ export function Showcase() {
               <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
                 <Move3d className="size-3.5 text-neon" /> {interactive ? "Drag to rotate · 360°" : "Auto-rotating · 360°"}
               </div>
-              <span className="pointer-events-none absolute right-4 bottom-4 font-mono text-[10px] text-muted-foreground/70">
+              <span className="pointer-events-none absolute right-4 bottom-4 hidden font-mono text-[10px] text-muted-foreground/70 sm:block">
                 Blender → GLB → Three.js
               </span>
             </div>

@@ -143,6 +143,8 @@ export interface Certification {
 export interface NavItem {
   id: string;
   label: string;
+  /** Only shown in the desktop bar on extra-wide screens (always in the mobile menu). */
+  wideOnly?: boolean;
 }
 
 export interface ShowcaseItem {

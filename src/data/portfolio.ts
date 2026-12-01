@@ -100,6 +100,7 @@ export const profile: Profile = {
 export const navItems: NavItem[] = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
+  { id: "showcase", label: "3D Work", wideOnly: true },
   { id: "stack", label: "Stack" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },

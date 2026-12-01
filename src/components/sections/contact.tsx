@@ -100,7 +100,7 @@ export function Contact() {
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-neon/10 text-neon">
                 <Mail className="size-[18px]" />
               </span>
-              <a href={`mailto:${profile.email}`} className="min-w-0 flex-1 truncate font-mono text-sm hover:text-neon">
+              <a href={`mailto:${profile.email}`} className="min-w-0 flex-1 truncate font-mono text-[13px] hover:text-neon sm:text-sm">
                 {profile.email}
               </a>
               <Button variant="ghost" size="icon" onClick={copyEmail} aria-label="Copy email address">

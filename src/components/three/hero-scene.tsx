@@ -98,6 +98,8 @@ function Core({ theme }: { theme: Theme }) {
 /** Small glossy shapes drifting around the core — like floating components. */
 function Satellites({ theme }: { theme: Theme }) {
   const c = PALETTES[theme];
+  // On narrow screens the scene sits behind the text, so the small shapes would cover words.
+  const narrow = useThree((s) => s.viewport.width < 6);
   const items = useMemo(() => {
     const r = rng(7);
     const shapes = ["box", "octa", "torus", "box", "octa", "sphere", "box", "torus"] as const;
@@ -114,6 +116,7 @@ function Satellites({ theme }: { theme: Theme }) {
     });
   }, [c.a, c.b]);
 
+  if (narrow) return null;
   return (
     <>
       {items.map((it, i) => (

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { Download, Menu, X } from "lucide-react";
 
 import { navItems, profile } from "@/data/portfolio";
+import { isExternal, SocialIcon } from "@/components/icons/social-icon";
 import { cn } from "@/lib/utils";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
@@ -73,7 +74,7 @@ export function Navbar() {
 
           <ul className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} className={cn(item.wideOnly && "hidden xl:block")}>
                 <a
                   href={`#${item.id}`}
                   onClick={go(item.id)}
@@ -128,10 +129,10 @@ export function Navbar() {
             animate={{ clipPath: "circle(150% at calc(100% - 40px) 40px)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-background/95 bg-grid px-8 backdrop-blur-xl lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background/95 bg-grid px-6 pt-24 pb-8 backdrop-blur-xl sm:px-10 lg:hidden"
             data-lenis-prevent
           >
-            <ul className="space-y-2">
+            <ul className="my-auto space-y-1">
               {navItems.map((item, i) => (
                 <motion.li
                   key={item.id}
@@ -143,7 +144,7 @@ export function Navbar() {
                     href={`#${item.id}`}
                     onClick={go(item.id)}
                     className={cn(
-                      "flex items-baseline gap-4 py-1.5 text-4xl font-bold tracking-tight transition-colors sm:text-5xl",
+                      "flex items-baseline gap-4 py-1.5 text-[2rem] leading-tight font-bold tracking-tight transition-colors sm:text-5xl",
                       active === item.id ? "text-gradient" : "hover:text-neon",
                     )}
                   >
@@ -153,7 +154,35 @@ export function Navbar() {
                 </motion.li>
               ))}
             </ul>
-            <p className="mt-10 font-mono text-xs tracking-widest text-muted-foreground uppercase">{profile.email}</p>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + navItems.length * 0.05 }}
+              className="mt-8 space-y-5 border-t border-border pt-6"
+            >
+              <Button
+                nativeButton={false}
+                render={<a href={profile.resumeUrl} target="_blank" rel="noreferrer" />}
+                className="h-11 w-full rounded-full text-sm shadow-md shadow-neon/25"
+              >
+                <Download /> Download CV
+              </Button>
+              <div className="flex items-center justify-between gap-2">
+                {profile.socials.map((s) => (
+                  <a
+                    key={s.platform}
+                    href={s.href}
+                    target={isExternal(s.href) ? "_blank" : undefined}
+                    rel="noreferrer"
+                    aria-label={s.label}
+                    className="grid size-11 place-items-center rounded-full border border-border bg-background/60 text-muted-foreground transition hover:border-neon/50 hover:text-neon"
+                  >
+                    <SocialIcon platform={s.platform} className="size-[18px]" />
+                  </a>
+                ))}
+              </div>
+              <p className="text-center font-mono text-xs text-muted-foreground">{profile.email}</p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

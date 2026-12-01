@@ -8,7 +8,7 @@ interface SectionProps extends React.HTMLAttributes<HTMLElement> {
 /** Consistent vertical rhythm + max-width for every page section. */
 export function Section({ id, className, children, ...props }: SectionProps) {
   return (
-    <section id={id} className={cn("relative scroll-mt-20 overflow-x-clip py-24 md:py-32", className)} {...props}>
+    <section id={id} className={cn("relative scroll-mt-20 overflow-x-clip py-20 md:py-32", className)} {...props}>
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
