@@ -18,7 +18,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { navItems, profile } from "@/data/portfolio";
+import { navItems as baseNavItems } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { LanguageMenu, LanguageSegments } from "@/components/layout/language-switcher";
 import { isExternal, SocialIcon } from "@/components/icons/social-icon";
 import { cn } from "@/lib/utils";
 import { useActiveSection } from "@/hooks/use-active-section";
@@ -26,7 +28,7 @@ import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 
-const sectionIds = navItems.map((n) => n.id);
+const sectionIds = baseNavItems.map((n) => n.id);
 
 const NAV_ICONS: Record<string, LucideIcon> = {
   about: User,
@@ -41,6 +43,8 @@ const NAV_ICONS: Record<string, LucideIcon> = {
 };
 
 export function Navbar() {
+  const { t, data } = useI18n();
+  const { navItems, profile } = data;
   const active = useActiveSection(sectionIds);
   const { scrollTo } = useSmoothScroll();
   const { scrollY } = useScroll();
@@ -87,7 +91,7 @@ export function Navbar() {
             scrolled ? "glass shadow-lg shadow-black/5" : "border-transparent bg-transparent",
           )}
         >
-          <a href="#top" onClick={go("top")} className="group flex items-center gap-2.5" aria-label="Back to top">
+          <a href="#top" onClick={go("top")} className="group flex items-center gap-2.5" aria-label={t.common.backToTop}>
             <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-neon to-neon-2 font-mono text-xs font-bold text-white shadow-md shadow-neon/30 transition group-hover:scale-105 sm:size-9 sm:text-sm">
               {profile.shortName}
             </span>
@@ -124,19 +128,20 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-1.5">
+            <LanguageMenu className="hidden lg:block" />
             <ThemeToggle />
             <Button
               nativeButton={false}
               render={<a href={profile.resumeUrl} target="_blank" rel="noreferrer" />}
               className="hidden h-9 rounded-full px-4 text-xs font-medium sm:inline-flex"
             >
-              <Download /> Download CV
+              <Download /> {t.common.downloadCV}
             </Button>
             <Button
               variant="ghost"
               size="icon-lg"
               className="size-8 rounded-full sm:size-9 lg:hidden"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? t.common.closeMenu : t.common.openMenu}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
@@ -158,7 +163,8 @@ export function Navbar() {
             className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background/95 bg-grid px-5 pt-20 pb-8 backdrop-blur-xl sm:pt-24 sm:px-10 lg:hidden"
             data-lenis-prevent
           >
-            <p className="mb-3 font-mono text-[11px] tracking-wider text-muted-foreground">{"// navigate"}</p>
+            <LanguageSegments />
+            <p className="mt-5 mb-3 font-mono text-[11px] tracking-wider text-muted-foreground">{t.common.navigate}</p>
             <ul className="grid grid-cols-2 gap-2.5">
               {navItems.map((item, i) => {
                 const Icon = NAV_ICONS[item.id] ?? Sparkles;
@@ -212,7 +218,7 @@ export function Navbar() {
                 render={<a href={profile.resumeUrl} target="_blank" rel="noreferrer" />}
                 className="h-11 w-full rounded-full text-sm shadow-md shadow-neon/25"
               >
-                <Download /> Download CV
+                <Download /> {t.common.downloadCV}
               </Button>
               <div className="flex items-center justify-between gap-2">
                 {profile.socials.map((s) => (

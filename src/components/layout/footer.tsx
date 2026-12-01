@@ -1,15 +1,19 @@
+"use client";
+
 import { profile } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
 import { isExternal, SocialIcon } from "@/components/icons/social-icon";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { CurrentYear } from "@/components/layout/current-year";
 
 export function Footer() {
+  const { t } = useI18n();
   return (
     <footer className="relative border-t border-border/60">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-10 sm:flex-row sm:px-6 lg:px-8">
         <p className="text-center font-mono text-xs tracking-wider text-muted-foreground sm:text-left">
-          © <CurrentYear /> {profile.name}. Built with <span className="text-neon">Next.js</span>,{" "}
-          <span className="text-neon-2">Three.js</span> &amp; lots of coffee.
+          © <CurrentYear /> {profile.name}. {t.footer.builtWith} <span className="text-neon">Next.js</span>,{" "}
+          <span className="text-neon-2">Three.js</span> {t.footer.and} {t.footer.coffee}
         </p>
         <div className="flex items-center gap-2">
           {profile.socials.map((s) => (

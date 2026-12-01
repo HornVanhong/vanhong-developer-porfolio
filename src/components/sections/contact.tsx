@@ -5,7 +5,9 @@ import { motion } from "motion/react";
 import { Check, Copy, Mail, MapPin, Phone, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
-import { profile } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { Section, SectionHeading } from "@/components/shared/section";
 import { Reveal } from "@/components/shared/reveal";
 import { Magnetic } from "@/components/shared/magnetic";
@@ -20,11 +22,11 @@ type Errors = Partial<Record<keyof Fields, string>>;
 
 const EMPTY: Fields = { name: "", email: "", subject: "", message: "" };
 
-function validate(f: Fields): Errors {
+function validate(f: Fields, t: Dictionary["contact"]): Errors {
   const e: Errors = {};
-  if (f.name.trim().length < 2) e.name = "Please enter your name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Please enter a valid email address.";
-  if (f.message.trim().length < 10) e.message = "Message should be at least 10 characters.";
+  if (f.name.trim().length < 2) e.name = t.errorName;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = t.errorEmail;
+  if (f.message.trim().length < 10) e.message = t.errorMessage;
   return e;
 }
 
@@ -33,6 +35,9 @@ function validate(f: Fields): Errors {
  * email client with a pre-filled message (no backend required).
  */
 export function Contact() {
+  const { t: dict, data } = useI18n();
+  const t = dict.contact;
+  const { profile } = data;
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [copied, setCopied] = useState(false);
@@ -44,16 +49,16 @@ export function Contact() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const errs = validate(fields);
+    const errs = validate(fields, t);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      toast.error("Please fix the highlighted fields.");
+      toast.error(t.fixFields);
       return;
     }
-    const subject = fields.subject.trim() || `Hello from ${fields.name}`;
+    const subject = fields.subject.trim() || fmt(t.defaultSubject, { name: fields.name });
     const body = `${fields.message}\n\n— ${fields.name} (${fields.email})`;
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    toast.success("Opening your email app…", { description: "Your message is pre-filled and ready to send." });
+    toast.success(t.opening, { description: t.openingDescription });
     setFields(EMPTY);
   };
 
@@ -61,10 +66,10 @@ export function Contact() {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
-      toast.success("Email copied to clipboard");
+      toast.success(t.emailCopied);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy — please copy it manually.");
+      toast.error(t.copyFailed);
     }
   };
 
@@ -75,10 +80,10 @@ export function Contact() {
     <Section id="contact" className="pb-16">
       <SectionHeading
         index="09"
-        eyebrow="Contact"
-        title="Let's build something"
-        highlight="extraordinary."
-        description="Have a project in mind, a role to fill, or just want to say hi? My inbox is always open."
+        eyebrow={t.eyebrow}
+        title={t.title}
+        highlight={t.highlight}
+        description={t.description}
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.3fr]">
@@ -91,9 +96,9 @@ export function Contact() {
               transition={{ duration: 6, repeat: Infinity }}
             />
             <Sparkles className="mb-5 size-6 text-neon" />
-            <h3 className="mb-2 text-2xl font-semibold">Open to opportunities</h3>
+            <h3 className="mb-2 text-2xl font-semibold">{t.openTitle}</h3>
             <p className="mb-6 leading-relaxed text-muted-foreground">
-              I&apos;m open to software development and cybersecurity roles, internships and collaborations. I usually respond within 24 hours.
+              {t.openText}
             </p>
 
             <div className="mb-3 flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3">
@@ -103,7 +108,7 @@ export function Contact() {
               <a href={`mailto:${profile.email}`} className="min-w-0 flex-1 truncate font-mono text-[13px] hover:text-neon sm:text-sm">
                 {profile.email}
               </a>
-              <Button variant="ghost" size="icon" onClick={copyEmail} aria-label="Copy email address">
+              <Button variant="ghost" size="icon" onClick={copyEmail} aria-label={t.copyEmail}>
                 {copied ? <Check className="text-neon-3" /> : <Copy />}
               </Button>
             </div>
@@ -146,17 +151,17 @@ export function Contact() {
             noValidate
             onSubmit={onSubmit}
             className="relative space-y-5 rounded-2xl glass p-6 sm:p-8"
-            aria-label="Contact form"
+            aria-label={t.form}
           >
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name" className="font-mono text-xs tracking-wider uppercase">
-                  Name
+                  {t.name}
                 </Label>
                 <Input
                   id="name"
                   autoComplete="name"
-                  placeholder="Jane Doe"
+                  placeholder={t.namePlaceholder}
                   value={fields.name}
                   onChange={update("name")}
                   aria-invalid={!!errors.name}
@@ -171,13 +176,13 @@ export function Contact() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email" className="font-mono text-xs tracking-wider uppercase">
-                  Email
+                  {t.email}
                 </Label>
                 <Input
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="jane@company.com"
+                  placeholder={t.emailPlaceholder}
                   value={fields.email}
                   onChange={update("email")}
                   aria-invalid={!!errors.email}
@@ -193,11 +198,11 @@ export function Contact() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject" className="font-mono text-xs tracking-wider uppercase">
-                Subject <span className="text-muted-foreground normal-case">(optional)</span>
+                {t.subject} <span className="text-muted-foreground normal-case">{t.optional}</span>
               </Label>
               <Input
                 id="subject"
-                placeholder="Project inquiry"
+                placeholder={t.subjectPlaceholder}
                 value={fields.subject}
                 onChange={update("subject")}
                 className={fieldClass}
@@ -205,12 +210,12 @@ export function Contact() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="message" className="font-mono text-xs tracking-wider uppercase">
-                Message
+                {t.message}
               </Label>
               <Textarea
                 id="message"
                 rows={6}
-                placeholder="Tell me about your project, timeline and goals…"
+                placeholder={t.messagePlaceholder}
                 value={fields.message}
                 onChange={update("message")}
                 aria-invalid={!!errors.message}
@@ -226,7 +231,7 @@ export function Contact() {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <p className="font-mono text-[11px] text-muted-foreground">
-                Opens your email app — no data is stored.
+                {t.note}
               </p>
               <Magnetic>
                 <Button
@@ -234,7 +239,7 @@ export function Contact() {
                   size="lg"
                   className="group h-12 rounded-full px-7 font-mono text-sm tracking-wider uppercase neon-glow"
                 >
-                  Send message
+                  {t.send}
                   <Send className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Button>
               </Magnetic>

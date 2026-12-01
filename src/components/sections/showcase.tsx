@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Code2, Move3d, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
 
-import { showcase } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
 import type { ShowcaseItem } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/providers/theme-provider";
@@ -26,6 +26,8 @@ const ICONS: Record<ShowcaseItem["id"], LucideIcon> = {
 };
 
 export function Showcase() {
+  const { t, data } = useI18n();
+  const { showcase } = data;
   const [index, setIndex] = useState(0);
   const item = showcase[index];
   const { theme } = useTheme();
@@ -61,16 +63,16 @@ export function Showcase() {
     <Section id="showcase">
       <SectionHeading
         index="03"
-        eyebrow="What I build"
-        title="Three crafts,"
-        highlight="one engineer."
-        description="Interactive 3D scenes modelled in Blender and rendered live with Three.js. Drag to orbit 360°, and switch between disciplines."
+        eyebrow={t.showcase.eyebrow}
+        title={t.showcase.title}
+        highlight={t.showcase.highlight}
+        description={t.showcase.description}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Discipline selector + details */}
         <div className="flex flex-col gap-3 lg:col-span-5">
-          <div role="tablist" aria-label="Choose a discipline" className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
+          <div role="tablist" aria-label={t.showcase.choose} className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
             {showcase.map((s, i) => {
               const Icon = ICONS[s.id];
               const active = i === index;
@@ -158,7 +160,7 @@ export function Showcase() {
                 {String(index + 1).padStart(2, "0")} / {String(showcase.length).padStart(2, "0")} · {item.title}
               </div>
               <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
-                <Move3d className="size-3.5 text-neon" /> {interactive ? "Drag to rotate · 360°" : "Auto-rotating · 360°"}
+                <Move3d className="size-3.5 text-neon" /> {interactive ? t.showcase.drag : t.showcase.auto}
               </div>
               <span className="pointer-events-none absolute right-4 bottom-4 hidden font-mono text-[10px] text-muted-foreground/70 sm:block">
                 Blender → GLB → Three.js

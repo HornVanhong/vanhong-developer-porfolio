@@ -20,7 +20,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { certifications } from "@/data/portfolio";
+import { certifications as baseCertifications } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
 import type { CertIssuer, Certification } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { Section, SectionHeading } from "@/components/shared/section";
@@ -41,8 +43,9 @@ const ISSUER: Record<CertIssuer, { label: string; logo?: string; icon: LucideIco
   Other: { label: "Other", icon: Award },
 };
 
-const GROUPS = Array.from(new Set(certifications.map((c) => c.group)));
-const countFor = (f: Filter) => (f === "All" ? certifications.length : certifications.filter((c) => c.group === f).length);
+const GROUPS = Array.from(new Set(baseCertifications.map((c) => c.group)));
+const countFor = (f: Filter) =>
+  f === "All" ? baseCertifications.length : baseCertifications.filter((c) => c.group === f).length;
 
 function IssuerMark({ group, size = 28 }: { group: CertIssuer; size?: number }) {
   const { logo, icon: Icon } = ISSUER[group];
@@ -61,6 +64,7 @@ function IssuerMark({ group, size = 28 }: { group: CertIssuer; size?: number }) 
 }
 
 function CopyId({ id }: { id: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -70,14 +74,14 @@ function CopyId({ id }: { id: string }) {
         try {
           await navigator.clipboard.writeText(id);
           setCopied(true);
-          toast.success("Credential ID copied");
+          toast.success(t.certifications.copied);
           setTimeout(() => setCopied(false), 1500);
         } catch {
-          toast.error("Couldn't copy the ID");
+          toast.error(t.certifications.copyFailed);
         }
       }}
       className="relative z-10 inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/50 px-2 py-1 font-mono text-[10.5px] text-muted-foreground transition hover:border-neon/40 hover:text-foreground"
-      aria-label={`Copy credential ID ${id}`}
+      aria-label={fmt(t.certifications.copyId, { id })}
     >
       ID {id}
       {copied ? <Check className="size-3 text-neon-3" /> : <Copy className="size-3" />}
@@ -109,6 +113,7 @@ function Paper({ cert, sizes, tilt = 0 }: { cert: Certification; sizes: string; 
 /* ───────────── spotlight ───────────── */
 
 function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }) {
+  const { t } = useI18n();
   return (
     <Reveal className="mb-14">
       <CyberFrame>
@@ -120,14 +125,14 @@ function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }
           <button
             type="button"
             onClick={onOpen}
-            aria-label={`View certificate: ${cert.title}`}
+            aria-label={fmt(t.certifications.viewOf, { title: cert.title })}
             className="relative block aspect-[4/3] w-full lg:aspect-auto lg:min-h-[360px]"
           >
             <Paper cert={cert} sizes="(min-width: 1024px) 600px, 100vw" tilt={-3} />
           </button>
           <div className="relative flex flex-col justify-center p-6 sm:p-8 lg:p-10">
             <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-amber-500/30">
-              <Trophy className="size-4" /> Top 1 Award
+              <Trophy className="size-4" /> {t.certifications.top1}
             </span>
             <h3 className="text-xl leading-tight font-semibold tracking-tight sm:text-3xl">{cert.title}</h3>
             <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
@@ -144,7 +149,7 @@ function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }
               ))}
             </ul>
             <Button onClick={onOpen} className="mt-7 w-fit rounded-full px-5 shadow-md shadow-neon/25">
-              View certificate <Expand />
+              {t.certifications.viewCertificate} <Expand />
             </Button>
           </div>
         </article>
@@ -156,13 +161,14 @@ function Spotlight({ cert, onOpen }: { cert: Certification; onOpen: () => void }
 /* ───────────── grid card ───────────── */
 
 function CertCard({ cert, index, onOpen }: { cert: Certification; index: number; onOpen: () => void }) {
+  const { t } = useI18n();
   return (
     <TiltCard intensity={5} className="rounded-2xl">
       <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl glass transition-colors hover:border-neon/40">
         <button
           type="button"
           onClick={onOpen}
-          aria-label={`View certificate: ${cert.title}`}
+          aria-label={fmt(t.certifications.viewOf, { title: cert.title })}
           className="relative block aspect-[4/3] w-full border-b border-border after:absolute after:inset-0"
         >
           <Paper cert={cert} sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw" tilt={index % 2 ? 1.5 : -1.5} />
@@ -176,7 +182,7 @@ function CertCard({ cert, index, onOpen }: { cert: Certification; index: number;
           </span>
           {cert.highlight && (
             <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-[10.5px] font-bold text-white shadow">
-              <Trophy className="size-3" /> Top 1
+              <Trophy className="size-3" /> {t.certifications.top1Short}
             </span>
           )}
         </button>
@@ -219,6 +225,7 @@ function Lightbox({
   onClose: () => void;
   onNavigate: (i: number) => void;
 }) {
+  const { t } = useI18n();
   const cert = index === null ? null : items[index];
 
   useEffect(() => {
@@ -294,7 +301,7 @@ function Lightbox({
               type="button"
               onClick={onClose}
               autoFocus
-              aria-label="Close"
+              aria-label={t.common.close}
               className="absolute top-3 right-3 grid size-10 place-items-center rounded-full border border-border bg-background/80 backdrop-blur transition hover:border-neon hover:text-neon"
             >
               <X className="size-4" />
@@ -303,7 +310,7 @@ function Lightbox({
               <>
                 <button
                   type="button"
-                  aria-label="Previous certificate"
+                  aria-label={t.certifications.previous}
                   onClick={() => onNavigate((index - 1 + items.length) % items.length)}
                   className={cn(navBtn, "left-3")}
                 >
@@ -311,7 +318,7 @@ function Lightbox({
                 </button>
                 <button
                   type="button"
-                  aria-label="Next certificate"
+                  aria-label={t.certifications.next}
                   onClick={() => onNavigate((index + 1) % items.length)}
                   className={cn(navBtn, "right-3")}
                 >
@@ -329,6 +336,8 @@ function Lightbox({
 /* ───────────── section ───────────── */
 
 export function Certifications() {
+  const { t, data } = useI18n();
+  const { certifications } = data;
   const [filter, setFilter] = useState<Filter>("All");
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
@@ -337,7 +346,7 @@ export function Certifications() {
   const spotlight = certifications.find((c) => c.highlight);
   const filtered = useMemo(
     () => (filter === "All" ? certifications : certifications.filter((c) => c.group === filter)),
-    [filter],
+    [filter, certifications],
   );
   // The spotlight certificate gets its own hero card in the "All" view.
   const gridItems = filter === "All" && spotlight ? filtered.filter((c) => c !== spotlight) : filtered;
@@ -350,16 +359,16 @@ export function Certifications() {
     <Section id="certifications">
       <SectionHeading
         index="08"
-        eyebrow="Certifications"
-        title="Verified"
-        highlight="credentials."
-        description={`${certifications.length} certificates and awards across security, networking, software engineering and mobile. Click any certificate to view it full size.`}
+        eyebrow={t.certifications.eyebrow}
+        title={t.certifications.title}
+        highlight={t.certifications.highlight}
+        description={fmt(t.certifications.description, { n: certifications.length })}
       />
 
       {filter === "All" && spotlight && <Spotlight cert={spotlight} onOpen={() => openCert(spotlight)} />}
 
       <Reveal>
-        <div role="group" aria-label="Filter by issuer" className="mb-8 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div role="group" aria-label={t.certifications.filter} className="mb-8 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {(["All", ...GROUPS] as Filter[]).map((f) => {
             const active = filter === f;
             return (
@@ -385,8 +394,8 @@ export function Certifications() {
                   <IssuerMark group={f} />
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-xs font-medium sm:text-sm">{f === "All" ? "All" : ISSUER[f].label}</span>
-                  <span className="block text-[11px] text-muted-foreground">{countFor(f)} certs</span>
+                  <span className="block truncate text-xs font-medium sm:text-sm">{f === "All" ? t.common.all : f === "Other" ? t.certifications.other : ISSUER[f].label}</span>
+                  <span className="block text-[11px] text-muted-foreground">{fmt(t.certifications.count, { n: countFor(f) })}</span>
                 </span>
               </button>
             );
@@ -420,7 +429,7 @@ export function Certifications() {
             onClick={() => setExpanded((e) => !e)}
             aria-expanded={expanded}
           >
-            {expanded ? "Show less" : `Show all ${gridItems.length}`}
+            {expanded ? t.certifications.showLess : fmt(t.certifications.showAll, { n: gridItems.length })}
             <ChevronDown className={cn("transition-transform", expanded && "rotate-180")} />
           </Button>
         </div>

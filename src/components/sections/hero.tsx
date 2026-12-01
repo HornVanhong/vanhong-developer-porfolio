@@ -6,7 +6,10 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowRight, Download, MapPin } from "lucide-react";
 
-import { heroFocus, profile } from "@/data/portfolio";
+import { AnimatePresence, motion } from "motion/react";
+
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 import { HeroCanvas } from "@/components/three/hero-canvas";
@@ -27,6 +30,8 @@ const ORBIT = ["nextjs", "react", "typescript", "spring-boot", "java", "postgres
 
 /** Circular profile photo with a gradient ring, glow and orbiting stack icons. */
 function ProfileAvatar() {
+  const { t, data } = useI18n();
+  const { profile } = data;
   return (
     <div className="relative mx-auto aspect-square w-[min(80vw,26rem)]">
       {/* Glow */}
@@ -60,7 +65,7 @@ function ProfileAvatar() {
         <div className="relative size-full overflow-hidden rounded-full bg-muted ring-4 ring-background">
           <Image
             src={profile.photo}
-            alt={`Portrait of ${profile.name}`}
+            alt={fmt(t.about.portraitAlt, { name: profile.name })}
             fill
             priority
             sizes="(min-width: 1024px) 300px, 60vw"
@@ -71,30 +76,52 @@ function ProfileAvatar() {
 
       {/* Floating tags */}
       <div className="absolute top-[14%] -left-2 flex animate-float items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium shadow-xl backdrop-blur sm:-left-6">
-        <span className="size-2 rounded-full bg-neon-3" /> Open to work
+        <span className="size-2 rounded-full bg-neon-3" /> {t.common.openToWork}
       </div>
       <div
         className="absolute -right-2 bottom-[16%] animate-float rounded-xl border border-border bg-background/90 px-3 py-2 shadow-xl backdrop-blur [animation-delay:-3s] sm:-right-6"
       >
-        <p className="font-mono text-[10px] text-muted-foreground">RUPP CS</p>
-        <p className="text-sm font-semibold">Class of 2025 🎓</p>
+        <p className="font-mono text-[10px] text-muted-foreground">{t.hero.tagSchool}</p>
+        <p className="text-sm font-semibold">{t.hero.tagClass}</p>
       </div>
     </div>
   );
 }
 
 function RotatingRole() {
+  const { locale, data } = useI18n();
+  const { profile } = data;
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % profile.roles.length), 3000);
+    const count = profile.roles.length;
+    const id = setInterval(() => setI((n) => (n + 1) % count), 3000);
     return () => clearInterval(id);
-  }, []);
+  }, [profile.roles.length]);
+  // The glyph-scramble effect only suits Latin text; other scripts cross-fade.
+  if (locale !== "en") {
+    return (
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={i}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.3 }}
+          className="inline-block text-gradient"
+        >
+          {profile.roles[i]}
+        </motion.span>
+      </AnimatePresence>
+    );
+  }
   return <ScrambleText key={i} text={profile.roles[i]} className="text-gradient" />;
 }
 
 /* ───────────── hero ───────────── */
 
 export function Hero() {
+  const { t, data } = useI18n();
+  const { profile, heroFocus } = data;
   const root = useRef<HTMLElement>(null);
   const { scrollTo } = useSmoothScroll();
   const [first, ...rest] = profile.name.split(" ");
@@ -144,7 +171,7 @@ export function Hero() {
             </div>
 
             <p data-hero-fade className="mb-2 font-mono text-sm text-muted-foreground">
-              Hi there 👋, I&apos;m
+              {t.hero.greeting}
             </p>
             <h1 className="text-[clamp(2.6rem,8.5vw,6.25rem)] leading-[0.95] font-bold tracking-tight">
               <span className="block overflow-hidden pb-1">
@@ -175,7 +202,7 @@ export function Hero() {
                   className="group h-12 rounded-full px-6 text-sm shadow-lg shadow-neon/25"
                   onClick={() => scrollTo("#projects")}
                 >
-                  View my work
+                  {t.hero.viewWork}
                   <ArrowRight className="transition-transform group-hover:translate-x-1" />
                 </Button>
               </Magnetic>
@@ -186,7 +213,7 @@ export function Hero() {
                 nativeButton={false}
                 render={<a href={profile.resumeUrl} target="_blank" rel="noreferrer" />}
               >
-                <Download /> Download CV
+                <Download /> {t.common.downloadCV}
               </Button>
             </div>
 
@@ -251,7 +278,7 @@ export function Hero() {
           "relative z-10 mx-auto mt-10 flex flex-col items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-muted-foreground uppercase transition hover:text-neon",
         )}
       >
-        Scroll
+        {t.hero.scroll}
         <ArrowDown className="size-3.5 animate-bounce" />
       </button>
     </section>

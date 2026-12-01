@@ -4,16 +4,15 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { profile } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
 
-const BOOT_LINES = [
-  "$ next build",
-  "✓ Compiled successfully",
-  "✓ Linting and type checking",
-  `✓ Ready — welcome to ${profile.heroName.toLowerCase()}.dev`,
-];
+const BUILD_LINES = ["$ next build", "✓ Compiled successfully", "✓ Linting and type checking"];
 
 /** A short terminal-style boot sequence, shown once per browser session. */
 export function Preloader() {
+  const { t } = useI18n();
+  const BOOT_LINES = [...BUILD_LINES, fmt(t.preloader.ready, { site: `${profile.heroName.toLowerCase()}.dev` })];
   const [show, setShow] = useState(true);
   const [progress, setProgress] = useState(0);
 
@@ -68,7 +67,7 @@ export function Preloader() {
               ))}
             </div>
             <div className="flex items-center justify-between text-neon">
-              <span className="tracking-widest">BUILDING</span>
+              <span className="tracking-widest">{t.preloader.building}</span>
               <span className="tabular-nums">{Math.round(progress * 100)}%</span>
             </div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">

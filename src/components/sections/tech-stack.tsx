@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 
 import { techStack } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { TechCategory, TechItem } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { Section, SectionHeading } from "@/components/shared/section";
@@ -22,54 +25,17 @@ import { fadeUpItem, staggerContainer } from "@/components/shared/reveal";
 
 /** How categories are grouped into bento cards, and how wide each card is on desktop. */
 const GROUPS: {
-  title: string;
-  description: string;
+  key: keyof Dictionary["stack"]["groups"];
   icon: LucideIcon;
   categories: TechCategory[];
   span: string;
 }[] = [
-  {
-    title: "Frontend",
-    description: "Fast, accessible, responsive interfaces.",
-    icon: Layout,
-    categories: ["Frontend"],
-    span: "lg:col-span-4",
-  },
-  {
-    title: "Mobile",
-    description: "Cross-platform apps for iOS & Android.",
-    icon: Smartphone,
-    categories: ["Mobile"],
-    span: "lg:col-span-2",
-  },
-  {
-    title: "Backend & Data",
-    description: "APIs, services and relational data.",
-    icon: Server,
-    categories: ["Backend", "Database"],
-    span: "lg:col-span-3",
-  },
-  {
-    title: "DevOps & Tooling",
-    description: "Version control, containers, Linux.",
-    icon: Container,
-    categories: ["DevOps"],
-    span: "lg:col-span-3",
-  },
-  {
-    title: "Security",
-    description: "Testing, scanning and monitoring tools.",
-    icon: ShieldCheck,
-    categories: ["Security"],
-    span: "lg:col-span-4",
-  },
-  {
-    title: "AI & LLMs",
-    description: "Local and hosted models, AI-powered tools.",
-    icon: Brain,
-    categories: ["AI"],
-    span: "lg:col-span-2",
-  },
+  { key: "frontend", icon: Layout, categories: ["Frontend"], span: "lg:col-span-4" },
+  { key: "mobile", icon: Smartphone, categories: ["Mobile"], span: "lg:col-span-2" },
+  { key: "backend", icon: Server, categories: ["Backend", "Database"], span: "lg:col-span-3" },
+  { key: "devops", icon: Container, categories: ["DevOps"], span: "lg:col-span-3" },
+  { key: "security", icon: ShieldCheck, categories: ["Security"], span: "lg:col-span-4" },
+  { key: "ai", icon: Brain, categories: ["AI"], span: "lg:col-span-2" },
 ];
 
 const initials = (name: string) =>
@@ -130,27 +96,28 @@ function StackChip({ item }: { item: TechItem }) {
 }
 
 export function TechStack() {
+  const { t } = useI18n();
   const half = Math.ceil(techStack.length / 2);
 
   return (
     <Section id="stack" className="overflow-hidden">
       <SectionHeading
         index="04"
-        eyebrow="Tech stack"
-        title="Tools of"
-        highlight="the trade."
-        description={`${techStack.length} technologies I use to design, build, ship and secure products, grouped by where they fit.`}
+        eyebrow={t.stack.eyebrow}
+        title={t.stack.title}
+        highlight={t.stack.highlight}
+        description={fmt(t.stack.description, { n: techStack.length })}
       />
 
       <div className="-mx-4 mb-14 space-y-3 sm:-mx-6 lg:-mx-8">
         <Marquee duration={55}>
-          {techStack.slice(0, half).map((t) => (
-            <MarqueeChip key={t.name} item={t} />
+          {techStack.slice(0, half).map((item) => (
+            <MarqueeChip key={item.name} item={item} />
           ))}
         </Marquee>
         <Marquee duration={60} reverse>
-          {techStack.slice(half).map((t) => (
-            <MarqueeChip key={t.name} item={t} />
+          {techStack.slice(half).map((item) => (
+            <MarqueeChip key={item.name} item={item} />
           ))}
         </Marquee>
       </div>
@@ -163,10 +130,9 @@ export function TechStack() {
         className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6"
       >
         {GROUPS.map(
-          ({ title, description, icon: Icon, categories, span }, gi) => {
-            const items = techStack.filter((t) =>
-              categories.includes(t.category),
-            );
+          ({ key, icon: Icon, categories, span }, gi) => {
+            const { title, description } = t.stack.groups[key];
+            const items = techStack.filter((it) => categories.includes(it.category));
             if (!items.length) return null;
             return (
               <motion.div

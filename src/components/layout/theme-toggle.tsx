@@ -4,12 +4,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 
 import { useTheme } from "@/components/providers/theme-provider";
+import { useI18n } from "@/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  const { t } = useI18n();
+  const label = theme === "dark" ? t.common.switchToLight : t.common.switchToDark;
 
   return (
     <Tooltip>

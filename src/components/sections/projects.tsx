@@ -5,7 +5,9 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ExternalLink, FolderGit2, Lock, Maximize2, X } from "lucide-react";
 
-import { profile, projects, techStack } from "@/data/portfolio";
+import { profile, projects as baseProjects, techStack } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
 import type { Project, ProjectCategory } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { Section, SectionHeading } from "@/components/shared/section";
@@ -16,8 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type Filter = "All" | ProjectCategory;
-const FILTERS: Filter[] = ["All", ...Array.from(new Set(projects.flatMap((p) => p.categories)))];
-const countFor = (f: Filter) => (f === "All" ? projects.length : projects.filter((p) => p.categories.includes(f)).length);
+const FILTERS: Filter[] = ["All", ...Array.from(new Set(baseProjects.flatMap((p) => p.categories)))];
+const countFor = (f: Filter) =>
+  f === "All" ? baseProjects.length : baseProjects.filter((p) => p.categories.includes(f)).length;
 
 /* ───────────── tech icon lookup ───────────── */
 
@@ -163,6 +166,7 @@ function TechIcons({ tags, max = 8 }: { tags: string[]; max?: number }) {
 }
 
 function ProjectLinks({ project, onDetails }: { project: Project; onDetails?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-wrap gap-2">
       {project.liveUrl && (
@@ -171,7 +175,7 @@ function ProjectLinks({ project, onDetails }: { project: Project; onDetails?: ()
           nativeButton={false}
           render={<a href={project.liveUrl} target="_blank" rel="noreferrer" />}
         >
-          Live demo <ExternalLink />
+          {t.projects.liveDemo} <ExternalLink />
         </Button>
       )}
       {project.repoUrl && (
@@ -181,12 +185,12 @@ function ProjectLinks({ project, onDetails }: { project: Project; onDetails?: ()
           nativeButton={false}
           render={<a href={project.repoUrl} target="_blank" rel="noreferrer" />}
         >
-          <SocialIcon platform="github" /> Source
+          <SocialIcon platform="github" /> {t.projects.source}
         </Button>
       )}
       {onDetails && (
         <Button variant="ghost" className="rounded-full px-4" onClick={onDetails}>
-          Details <Maximize2 />
+          {t.projects.details} <Maximize2 />
         </Button>
       )}
     </div>
@@ -196,6 +200,7 @@ function ProjectLinks({ project, onDetails }: { project: Project; onDetails?: ()
 /* ───────────── featured showcase row ───────────── */
 
 function FeaturedRow({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const { t } = useI18n();
   const flip = index % 2 === 1;
   return (
     <motion.article
@@ -211,7 +216,7 @@ function FeaturedRow({ project, index, onOpen }: { project: Project; index: numb
           <button
             type="button"
             onClick={onOpen}
-            aria-label={`Open details for ${project.title}`}
+            aria-label={fmt(t.projects.openDetails, { title: project.title })}
             className="group block aspect-[16/11] w-full overflow-hidden rounded-3xl border border-border text-left shadow-xl"
           >
             <ProjectPreview project={project} large />
@@ -225,17 +230,17 @@ function FeaturedRow({ project, index, onOpen }: { project: Project; index: numb
             {String(index + 1).padStart(2, "0")}
           </span>
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-neon/10 px-2.5 py-1 font-mono text-[11px] text-neon">Featured</span>
+            <span className="rounded-full bg-neon/10 px-2.5 py-1 font-mono text-[11px] text-neon">{t.projects.featured}</span>
             {project.categories.map((c) => (
               <span key={c} className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-                {c}
+                {t.projects.categories[c]}
               </span>
             ))}
           </div>
         </div>
         <h3 className="text-2xl font-semibold tracking-tight sm:text-4xl">{project.title}</h3>
         <p className="mt-4 leading-relaxed text-muted-foreground">{project.description}</p>
-        <p className="mt-6 mb-3 font-mono text-xs text-muted-foreground">{"// built with"}</p>
+        <p className="mt-6 mb-3 font-mono text-xs text-muted-foreground">{t.projects.builtWith}</p>
         <TechIcons tags={project.tags} />
         <div className="mt-7">
           <ProjectLinks project={project} onDetails={onOpen} />
@@ -248,6 +253,7 @@ function FeaturedRow({ project, index, onOpen }: { project: Project; index: numb
 /* ───────────── compact grid card ───────────── */
 
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const { t } = useI18n();
   return (
     <TiltCard intensity={5} className="rounded-2xl">
       <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl glass transition-colors hover:border-neon/40">
@@ -263,7 +269,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
                   href={project.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`${project.title} source code`}
+                  aria-label={fmt(t.projects.sourceOf, { title: project.title })}
                   className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
                 >
                   <SocialIcon platform="github" className="size-4" />
@@ -274,7 +280,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
                   href={project.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`${project.title} live demo`}
+                  aria-label={fmt(t.projects.liveOf, { title: project.title })}
                   className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
                 >
                   <ArrowUpRight className="size-4" />
@@ -300,6 +306,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
 /* ───────────── details modal ───────────── */
 
 function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!project) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -337,7 +344,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
               type="button"
               onClick={onClose}
               autoFocus
-              aria-label="Close project details"
+              aria-label={t.projects.closeDetails}
               className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full border border-border bg-background/80 backdrop-blur transition hover:border-neon hover:text-neon"
             >
               <X className="size-4" />
@@ -349,7 +356,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
               <div className="mb-3 flex flex-wrap gap-1.5">
                 {project.categories.map((c) => (
                   <span key={c} className="rounded-full bg-neon/10 px-2.5 py-1 font-mono text-[11px] text-neon">
-                    {c}
+                    {t.projects.categories[c]}
                   </span>
                 ))}
               </div>
@@ -357,7 +364,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
                 {project.title}
               </h3>
               <p className="mb-6 leading-relaxed text-muted-foreground">{project.description}</p>
-              <p className="mb-3 font-mono text-xs text-muted-foreground">{"// tech stack"}</p>
+              <p className="mb-3 font-mono text-xs text-muted-foreground">{t.projects.techStack}</p>
               <div className="mb-8">
                 <TechIcons tags={project.tags} max={12} />
               </div>
@@ -373,13 +380,16 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
 /* ───────────── section ───────────── */
 
 export function Projects() {
+  const { t, data } = useI18n();
+  const { projects } = data;
+  const label = (f: Filter) => (f === "All" ? t.common.all : t.projects.categories[f]);
   const [filter, setFilter] = useState<Filter>("All");
   const [selected, setSelected] = useState<Project | null>(null);
   const close = useCallback(() => setSelected(null), []);
 
   const visible = useMemo(
     () => (filter === "All" ? projects : projects.filter((p) => p.categories.includes(filter))),
-    [filter],
+    [filter, projects],
   );
   const featured = visible.filter((p) => p.featured);
   const others = visible.filter((p) => !p.featured);
@@ -388,16 +398,16 @@ export function Projects() {
     <Section id="projects">
       <SectionHeading
         index="05"
-        eyebrow="Projects"
-        title="Selected"
-        highlight="work."
-        description="Things I've designed, built and deployed — from cloud-hosted full-stack apps to security labs and mobile tools."
+        eyebrow={t.projects.eyebrow}
+        title={t.projects.title}
+        highlight={t.projects.highlight}
+        description={t.projects.description}
       />
 
       <Reveal>
         <div
           role="group"
-          aria-label="Filter projects"
+          aria-label={t.projects.filter}
           className="mb-14 inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-background/60 p-1 backdrop-blur [scrollbar-width:none]"
         >
           {FILTERS.map((f) => (
@@ -417,7 +427,7 @@ export function Projects() {
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
-              {f}
+              {label(f)}
               <span className={cn("ml-1.5 text-xs", filter === f ? "opacity-80" : "opacity-50")}>{countFor(f)}</span>
             </button>
           ))}
@@ -437,7 +447,7 @@ export function Projects() {
           <Reveal>
             <div className="mb-8 flex items-end justify-between gap-4">
               <h3 className="text-2xl font-semibold tracking-tight">
-                {featured.length ? "More projects" : `${filter} projects`}
+                {featured.length ? t.projects.more : fmt(t.projects.categoryProjects, { category: label(filter) })}
               </h3>
               <a
                 href={profile.socials.find((s) => s.platform === "github")?.href ?? "#"}
@@ -445,7 +455,7 @@ export function Projects() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-neon"
               >
-                View GitHub <ArrowUpRight className="size-4" />
+                {t.projects.viewGithub} <ArrowUpRight className="size-4" />
               </a>
             </div>
           </Reveal>

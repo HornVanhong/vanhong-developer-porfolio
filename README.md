@@ -70,6 +70,17 @@ in `blender/` and exported to `public/models/*.glb` (about 1.5 MB total, about 8
 - **Screens:** the screens are UV-mapped planes named `Screen_*`. The site draws animated interfaces onto them each frame (`src/components/three/showcase/screen-painters.ts`).
 - **Rendering:** realtime rendering uses studio light panels for reflections, contact shadows, N8AO ambient occlusion and bloom. The heavy post-processing turns off on phones and when the frame rate drops.
 
+## Languages (English · ខ្មែរ · 한국어)
+
+The site is available in three languages at `/en`, `/km` and `/ko`. Visiting `/` redirects to the visitor's
+saved choice (`NEXT_LOCALE` cookie) or browser language (`src/proxy.ts`). Visitors switch languages with
+the globe menu in the navbar, or from the segmented control in the mobile menu.
+
+- **Interface text:** `src/i18n/dictionaries/{en,km,ko}.ts`. English defines the shape, so a missing key fails the type check.
+- **Your content:** the base content (names, links, tech, images) lives in `src/data/portfolio.ts`. The translated fields are in `src/i18n/content/{km,ko}.ts`, matched by position or by slug.
+- **What stays the same in every language:** your name, tech and tool names, certificate titles, company and school names, and links.
+- **Fonts:** Kantumruy Pro for Khmer and Noto Sans KR for Korean, both loaded only when needed.
+
 ## Deploy to Vercel
 
 Push this folder to a GitHub repository, then import it at [vercel.com/new](https://vercel.com/new). No environment variables are needed. You can also run `npx vercel` from the project folder.

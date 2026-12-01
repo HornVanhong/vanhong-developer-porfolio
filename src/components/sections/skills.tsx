@@ -3,15 +3,17 @@
 import { motion } from "motion/react";
 import { Crosshair } from "lucide-react";
 
-import { pentestToolkit, securityFocus, skillGroups, softSkills } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
 import { Section, SectionHeading } from "@/components/shared/section";
 import { TiltCard } from "@/components/shared/tilt-card";
 import { CyberFrame } from "@/components/shared/cyber-frame";
 import { fadeUpItem, Reveal, staggerContainer } from "@/components/shared/reveal";
 
-const totalSkills = skillGroups.reduce((n, g) => n + g.skills.length, 0);
 
 function PentestToolkit() {
+  const { t, data } = useI18n();
+  const { pentestToolkit, securityFocus } = data;
   return (
     <Reveal className="mt-6">
       <CyberFrame>
@@ -19,12 +21,15 @@ function PentestToolkit() {
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="mb-1 flex items-center gap-2 font-mono text-xs tracking-[0.3em] text-neon-2 uppercase">
-                <Crosshair className="size-3.5" /> Penetration testing
+                <Crosshair className="size-3.5" /> {t.skills.pentest}
               </p>
-              <h3 className="text-2xl font-semibold">Tool map</h3>
+              <h3 className="text-2xl font-semibold">{t.skills.toolMap}</h3>
             </div>
             <p className="font-mono text-xs text-muted-foreground">
-              {pentestToolkit.reduce((n, s) => n + s.tools.length, 0)} tools · {pentestToolkit.length} stages
+              {fmt(t.skills.toolStats, {
+                tools: pentestToolkit.reduce((n, s) => n + s.tools.length, 0),
+                stages: pentestToolkit.length,
+              })}
             </p>
           </div>
 
@@ -60,7 +65,7 @@ function PentestToolkit() {
           </motion.ol>
 
           <div className="mt-6 border-t border-border pt-6">
-            <p className="mb-3 font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">Security focus</p>
+            <p className="mb-3 font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">{t.skills.securityFocus}</p>
             <ul className="flex flex-wrap gap-2">
               {securityFocus.map((f) => (
                 <li key={f.area} className="flex items-center gap-2 rounded-full border border-neon-2/30 bg-neon-2/5 py-1.5 pr-1.5 pl-3.5 text-sm">
@@ -79,14 +84,17 @@ function PentestToolkit() {
 }
 
 export function Skills() {
+  const { t, data } = useI18n();
+  const { skillGroups, softSkills } = data;
+  const totalSkills = skillGroups.reduce((n, g) => n + g.skills.length, 0);
   return (
     <Section id="skills">
       <SectionHeading
         index="02"
-        eyebrow="Skills"
-        title="Build it."
-        highlight="Secure it."
-        description={`${totalSkills} skills across ${skillGroups.length} domains — from shipping web and mobile apps to hunting through logs and packets.`}
+        eyebrow={t.skills.eyebrow}
+        title={t.skills.title}
+        highlight={t.skills.highlight}
+        description={fmt(t.skills.description, { skills: totalSkills, domains: skillGroups.length })}
       />
 
       <motion.div
@@ -104,7 +112,7 @@ export function Skills() {
                   <Icon className="size-5" />
                 </span>
                 <span className="font-mono text-[10px] tracking-widest text-muted-foreground">
-                  {String(skills.length).padStart(2, "0")} skills
+                  {fmt(t.skills.count, { n: String(skills.length).padStart(2, "0") })}
                 </span>
               </div>
               <h3 className="text-lg font-semibold">{title}</h3>
@@ -127,7 +135,7 @@ export function Skills() {
       <PentestToolkit />
 
       <Reveal className="mt-10">
-        <p className="mb-4 font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">Beyond the code</p>
+        <p className="mb-4 font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">{t.skills.beyond}</p>
         <ul className="flex flex-wrap gap-3">
           {softSkills.map(({ icon: Icon, label }) => (
             <li

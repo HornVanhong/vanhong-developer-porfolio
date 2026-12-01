@@ -1,4 +1,5 @@
 import { Background } from "@/components/layout/background";
+import { SkipLink } from "@/components/layout/skip-link";
 import { Cursor } from "@/components/layout/cursor";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
@@ -14,16 +15,16 @@ import { Experience } from "@/components/sections/experience";
 import { Education } from "@/components/sections/education";
 import { Certifications } from "@/components/sections/certifications";
 import { Contact } from "@/components/sections/contact";
+import { hasLocale } from "@/i18n/config";
+import { notFound } from "next/navigation";
 
-export default function Home() {
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only z-[100] rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <Preloader />
       <Background />
       <ScrollProgress />

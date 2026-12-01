@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, type PanInfo } from "motion/react";
 import { Award, BookOpen, CalendarDays, ChevronLeft, ChevronRight, GraduationCap, MapPin, School } from "lucide-react";
 
-import { education } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
 import type { Education as EducationItem } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { Section, SectionHeading } from "@/components/shared/section";
@@ -39,6 +39,7 @@ function Logo({ edu, size }: { edu: EducationItem; size: number }) {
 /* ───────────── One slide ───────────── */
 
 function Slide({ edu, index, total }: { edu: EducationItem; index: number; total: number }) {
+  const { t } = useI18n();
   const KindIcon = KIND_ICON[edu.kind];
   return (
     <div className="grid h-full grid-cols-1 gap-6 p-6 sm:p-8 lg:grid-cols-[1.45fr_1fr] lg:gap-10 lg:p-10">
@@ -50,7 +51,7 @@ function Slide({ edu, index, total }: { edu: EducationItem; index: number; total
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                 <KindIcon className="size-3.5 text-neon" />
-                {edu.kind}
+                {t.education.kinds[edu.kind]}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-neon/10 px-2.5 py-1 font-mono text-[11px] text-neon">
                 <CalendarDays className="size-3" />
@@ -134,6 +135,8 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Education() {
+  const { t, data } = useI18n();
+  const { education } = data;
   const total = education.length;
   const [[index, direction], setState] = useState<[number, number]>([0, 0]);
   const [paused, setPaused] = useState(false);
@@ -170,10 +173,10 @@ export function Education() {
     <Section id="education">
       <SectionHeading
         index="07"
-        eyebrow="Education & training"
-        title="Always"
-        highlight="learning."
-        description="A Computer Science degree, two scholarship programmes (MPTC Think Cyber and KSHRD), and focused training in networking and mobile development."
+        eyebrow={t.education.eyebrow}
+        title={t.education.title}
+        highlight={t.education.highlight}
+        description={t.education.description}
       />
 
       <Reveal>
@@ -181,7 +184,7 @@ export function Education() {
           ref={root}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Education and training"
+          aria-label={t.education.eyebrow}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -194,7 +197,7 @@ export function Education() {
           {/* Logo tabs */}
           <div
             role="tablist"
-            aria-label="Choose a school"
+            aria-label={t.education.choose}
             className="mb-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
             data-lenis-prevent
           >
@@ -281,7 +284,7 @@ export function Education() {
               <button
                 type="button"
                 onClick={() => paginate(-1)}
-                aria-label="Previous slide"
+                aria-label={t.education.previous}
                 className="grid size-11 place-items-center rounded-full border border-border bg-background/60 backdrop-blur transition hover:border-neon/50 hover:text-neon"
               >
                 <ChevronLeft className="size-5" />
@@ -289,7 +292,7 @@ export function Education() {
               <button
                 type="button"
                 onClick={() => paginate(1)}
-                aria-label="Next slide"
+                aria-label={t.education.next}
                 className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-md shadow-neon/25 transition hover:opacity-90"
               >
                 <ChevronRight className="size-5" />

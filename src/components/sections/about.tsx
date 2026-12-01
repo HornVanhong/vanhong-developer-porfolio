@@ -8,7 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Briefcase, Code2, Download, MapPin, Send, ShieldCheck } from "lucide-react";
 
-import { profile, stats } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/config";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 import { Section, SectionHeading } from "@/components/shared/section";
 import { Counter } from "@/components/shared/counter";
@@ -22,6 +23,8 @@ const STORY_ICONS = [Code2, ShieldCheck, Briefcase];
 
 /** Compact identity card: avatar, name, status, quick facts and CTAs. */
 function ProfileCard() {
+  const { t, data } = useI18n();
+  const { profile } = data;
   const { scrollTo } = useSmoothScroll();
   return (
     <CyberFrame>
@@ -36,7 +39,7 @@ function ProfileCard() {
             <div className="relative size-20 overflow-hidden rounded-full bg-muted ring-2 ring-background">
               <Image
                 src={profile.photo}
-                alt={`Portrait of ${profile.name}`}
+                alt={fmt(t.about.portraitAlt, { name: profile.name })}
                 fill
                 sizes="80px"
                 className="scale-[1.2] object-cover object-[50%_10%]"
@@ -48,7 +51,7 @@ function ProfileCard() {
             <p className="text-sm text-muted-foreground">{profile.roles[0]}</p>
             <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-neon-3/15 px-2.5 py-0.5 text-[11px] font-medium text-neon-3">
               <span className="size-1.5 animate-pulse rounded-full bg-neon-3" />
-              Open to work
+              {t.common.openToWork}
             </span>
           </div>
         </div>
@@ -68,10 +71,10 @@ function ProfileCard() {
             nativeButton={false}
             render={<a href={profile.resumeUrl} target="_blank" rel="noreferrer" />}
           >
-            <Download /> CV
+            <Download /> {t.common.cv}
           </Button>
           <Button variant="outline" className="h-10 rounded-full" onClick={() => scrollTo("#contact")}>
-            <Send /> Say hello
+            <Send /> {t.about.sayHello}
           </Button>
         </div>
         <p className="relative mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
@@ -83,6 +86,8 @@ function ProfileCard() {
 }
 
 export function About() {
+  const { t, data } = useI18n();
+  const { profile, stats } = data;
   const quoteRef = useRef<HTMLParagraphElement>(null);
 
   // Scroll-scrubbed word highlighting on the intro statement.
@@ -99,12 +104,13 @@ export function About() {
         },
       );
     },
-    { scope: quoteRef },
+    // Rebuild the word animation when the statement changes (language switch).
+    { scope: quoteRef, dependencies: [profile.statement], revertOnUpdate: true },
   );
 
   return (
     <Section id="about">
-      <SectionHeading index="01" eyebrow="About me" title="Code with" highlight="purpose." />
+      <SectionHeading index="01" eyebrow={t.about.eyebrow} title={t.about.title} highlight={t.about.highlight} />
 
       <p
         ref={quoteRef}

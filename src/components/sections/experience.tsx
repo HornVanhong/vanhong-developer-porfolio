@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Briefcase, CheckCircle2, MapPin } from "lucide-react";
 
-import { experiences } from "@/data/portfolio";
+import { useI18n } from "@/i18n/provider";
 import { Section, SectionHeading } from "@/components/shared/section";
 import { Badge } from "@/components/ui/badge";
 import { OrgLogo } from "@/components/shared/org-logo";
@@ -14,6 +14,8 @@ import { OrgLogo } from "@/components/shared/org-logo";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function Experience() {
+  const { t, data } = useI18n();
+  const { experiences } = data;
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -64,10 +66,10 @@ export function Experience() {
     <Section id="experience">
       <SectionHeading
         index="06"
-        eyebrow="Experience"
-        title="Where I've"
-        highlight="made impact."
-        description="Roles where I've shipped products, led initiatives and grown as an engineer."
+        eyebrow={t.experience.eyebrow}
+        title={t.experience.title}
+        highlight={t.experience.highlight}
+        description={t.experience.description}
       />
 
       <div ref={root} className="relative">
